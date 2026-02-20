@@ -1,0 +1,230 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+  UNKNOWN
+}
+
+enum Region {
+  BR
+  INTERNATIONAL
+  UNKNOWN
+}
+
+enum OpportunityStatus {
+  NEW
+  QUARANTINE
+  REVIEWING
+  SENT
+  DISCARDED
+  SAVED
+}
+
+enum Classifier {
+  JOB
+  QUARANTINE
+  NON_JOB
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum SourceType {
+  github_issues_repo
+  github_repo_list
+  github_dataset
+}
+
+model Opportunity {
+  id               String            @id @default(uuid())
+  source           String            @default("github")
+  sourceType       SourceType        @default(github_issues_repo)
+  sourceName       String            @default("")
+  sourceId         String            @unique
+  url              String
+  title            String
+  repoFullName     String
+  authorLogin      String
+  company          String?
+  postedAt         DateTime
+  fetchedAt        DateTime
+  updatedAtSource  DateTime
+  descriptionMd    String
+  contactEmails    String            @default("[]")
+  tags             String            @default("[]")
+  workMode         WorkMode          @default(UNKNOWN)
+  region           Region            @default(UNKNOWN)
+  classifier       Classifier        @default(JOB)
+  classifierReasons String           @default("[]")
+  jobIntentScore   Int               @default(0)
+  issueIntentScore Int               @default(0)
+  hasDirectEmail   Boolean           @default(false)
+  latamFriendly    Boolean           @default(false)
+  latamReason      String?
+  status           OpportunityStatus @default(NEW)
+  priority         Priority          @default(MEDIUM)
+  notes            String            @default("")
+  appliedAt        DateTime?
+  appliedVia       String?
+  appliedEmail     String?
+  score            Int               @default(0)
+  scoreBreakdown   String            @default("[]")
+  scoreVersion     String            @default("v1")
+  scoreConfidence  Float             @default(0)
+  scoreFeatures    String            @default("{}")
+  gatingOutcome    String            @default("pass")
+  sentTo           String?
+  sentFrom         String?
+  sentAt           DateTime?
+  generatedSubject String?
+  generatedBody    String?
+  gmailThreadId    String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  sendEvents SendEvent[]
+  scoringLabelEvents ScoringLabelEvent[]
+
+  @@index([status])
+  @@index([classifier])
+  @@index([hasDirectEmail])
+  @@index([region])
+  @@index([workMode])
+  @@index([postedAt])
+  @@index([score])
+  @@index([scoreVersion])
+  @@index([gatingOutcome])
+  @@index([sourceType])
+  @@index([sourceName])
+  @@index([latamFriendly])
+}
+
+model ScoringConfig {
+  id            String   @id @default(cuid())
+  region        Region
+  version       String
+  weightsJson   String   @default("{}")
+  thresholdsJson String  @default("{}")
+  active        Boolean  @default(false)
+  approvedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([region, version])
+  @@index([region, active])
+}
+
+model ScoringLabelEvent {
+  id            String   @id @default(cuid())
+  opportunityId String
+  region        Region
+  label         String
+  sourceAction  String
+  decidedAt     DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([region, label])
+  @@index([decidedAt])
+  @@index([opportunityId])
+}
+
+model ScoringEvalRun {
+  id                 String   @id @default(cuid())
+  region             Region
+  version            String
+  comparedWith       String?
+  sampleSize         Int      @default(0)
+  precisionAt25      Float?
+  fastQueuePrecision Float?
+  positiveCount      Int      @default(0)
+  negativeCount      Int      @default(0)
+  proposedThreshold  Int?
+  proposedWeightsJson String?
+  approved           Boolean  @default(false)
+  approvedAt         DateTime?
+  detailsJson        String   @default("{}")
+  createdAt          DateTime @default(now())
+
+  @@index([region, createdAt])
+  @@index([approved, createdAt])
+}
+
+model Query {
+  id         String   @id @default(cuid())
+  name       String   @unique
+  q          String
+  sourceType SourceType @default(github_issues_repo)
+  sourceConfig String @default("{}")
+  enabled    Boolean  @default(true)
+  regionHint Region   @default(UNKNOWN)
+  lastRunAt  DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model CompanyAllowlist {
+  id         String   @id @default(cuid())
+  name       String
+  domain     String
+  tags       String   @default("[]")
+  sourceRepo String
+  updatedAt  DateTime @updatedAt
+  createdAt  DateTime @default(now())
+
+  @@unique([domain, sourceRepo])
+  @@index([domain])
+  @@index([sourceRepo])
+}
+
+model SyncRun {
+  id           String   @id @default(cuid())
+  startedAt    DateTime
+  finishedAt   DateTime?
+  ok           Boolean  @default(false)
+  newCount     Int      @default(0)
+  updatedCount Int      @default(0)
+  fetchedCount Int      @default(0)
+  storedJobCount Int    @default(0)
+  quarantinedCount Int  @default(0)
+  droppedNonJobCount Int @default(0)
+  topDiscardReasons String @default("{}")
+  queryMetrics  String  @default("[]")
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([startedAt])
+}
+
+model SendEvent {
+  id            String      @id @default(cuid())
+  opportunityId String
+  to            String
+  from          String
+  subject       String
+  sentAt        DateTime    @default(now())
+  provider      String      @default("gmail_mcp")
+  threadId      String?
+  ok            Boolean     @default(false)
+  error         String?
+  createdAt     DateTime    @default(now())
+
+  opportunity Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@index([sentAt])
+  @@index([ok])
+  @@index([opportunityId])
+}

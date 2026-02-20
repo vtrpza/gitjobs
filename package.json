@@ -1,0 +1,21 @@
+{
+  "name": "jobradar",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"pnpm --filter @jobradar/api dev\" \"pnpm --filter @jobradar/web dev\"",
+    "build": "pnpm -r build",
+    "db:migrate": "pnpm --filter @jobradar/api db:migrate",
+    "db:seed": "pnpm --filter @jobradar/api db:seed",
+    "db:generate": "pnpm --filter @jobradar/api db:generate",
+    "db:backfill:intl": "pnpm --filter @jobradar/api backfill:intl",
+    "db:rescore:v2": "pnpm --filter @jobradar/api rescore:v2",
+    "intl:purge": "pnpm --filter @jobradar/api intl:purge",
+    "db:dedupe:br": "pnpm --filter @jobradar/api dedupe:br",
+    "test": "pnpm --filter @jobradar/api test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

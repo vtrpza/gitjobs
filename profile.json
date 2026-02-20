@@ -1,0 +1,20 @@
+{
+  "name": "Vitor Pouza",
+  "email": "vhnpouza@gmail.com",
+  "location": "Brazil",
+  "timezone": "UTC-3",
+  "years_experience": 7,
+  "primary_stack": ["React", "Next.js", "TypeScript"],
+  "secondary_stack": ["Node.js", "Python", "PostgreSQL"],
+  "highlights": [
+    "Built full-stack Next.js MVPs from zero to production",
+    "Implemented Python data pipelines processing 10M+ records",
+    "Delivered high-performance pages with top Core Web Vitals"
+  ],
+  "github": "https://github.com/vtrpza",
+  "linkedin": "https://linkedin.com/in/vitor-pouza-91a275163",
+  "availability": "Immediate",
+  "cvPath": "./cv/Vitor_Pouza_CV_EN_1pg-1.pdf",
+  "cvPathEn": "./cv/Vitor_Pouza_CV_EN_1pg-1.pdf",
+  "cvPathBr": "./cv/Vitor_Pouza_CV_BR_1pg.pdf"
+}

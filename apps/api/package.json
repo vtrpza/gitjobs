@@ -1,0 +1,36 @@
+{
+  "name": "@jobradar/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node --import tsx prisma/seed.ts",
+    "db:generate": "prisma generate",
+    "backfill:intl": "node --import tsx prisma/backfill-international.ts",
+    "rescore:v2": "node --import tsx prisma/rescore-v2.ts",
+    "intl:purge": "node --import tsx prisma/purge-intl.ts",
+    "dedupe:br": "node --import tsx prisma/dedupe-br.ts",
+    "test": "node --import tsx --test src/**/*.test.ts"
+  },
+  "prisma": {
+    "seed": "node --import tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.1",
+    "@prisma/client": "^6.3.1",
+    "dotenv": "^16.4.7",
+    "fastify": "^5.2.1",
+    "node-cron": "^4.0.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "prisma": "^6.3.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+pnpm-lock.yaml
+.env
+*.log
+apps/api/prisma/dev.db
+apps/api/prisma/dev.db-journal
+apps/api/dist
+apps/web/dist
